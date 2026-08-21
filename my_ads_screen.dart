@@ -1,0 +1,7 @@
+import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../models/ad_model.dart';
+import '../services/firestore_service.dart';
+import 'ad_details_screen.dart';
+
+class MyAdsScreen extends StatelessWidget { const MyAdsScreen({super.key}); @override Widget build(BuildContext c){final uid=FirebaseAuth.instance.currentUser?.uid;if(uid==null)return const Center(child:Text('سجل الدخول أولاً'));return StreamBuilder<List<AdModel>>(stream:FirestoreService().myAds(uid),builder:(c,s){if(!s.hasData)return const Center(child:CircularProgressIndicator());final ads=s.data!;if(ads.isEmpty)return const Center(child:Text('لم تنشر أي إعلان بعد'));return ListView.separated(padding:const EdgeInsets.all(16),itemCount:ads.length,itemBuilder:(_,i){final a=ads[i];return ListTile(tileColor:const Color(0xFF15181D),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)),leading:SizedBox(width:64,height:64,child:a.imageUrls.isEmpty?const Icon(Icons.phone_android):Image.network(a.imageUrls.first,fit:BoxFit.cover)),title:Text('${a.brand} ${a.model}'),subtitle:Text('${a.price} جنيه • ${a.condition}'),trailing:PopupMenuButton<String>(onSelected:(v)async{if(v=='sold')await FirestoreService().markSold(a);if(v=='delete')await FirestoreService().deleteAd(a);},itemBuilder:(_)=>const[PopupMenuItem(value:'sold',child:Text('تم البيع')),PopupMenuItem(value:'delete',child:Text('حذف'))]),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>AdDetailsScreen(ad:a))));},separatorBuilder:(_,__)=>const SizedBox(height:8));});}}
